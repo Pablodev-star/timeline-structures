@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evolution of Artificial Structures</title>
+
+  <style>
+    :root{
+      --bg0:#070A12;
+      --bg1:#0A1430;
+      --bg2:#061018;
+
+      --glass: rgba(255,255,255,.08);
+      --stroke: rgba(255,255,255,.18);
+
+      --text: rgba(255,255,255,.88);
+      --muted: rgba(255,255,255,.68);
+
+      --accent1:#4ca1af;
+      --accent2:#7c5cff;
+      --accent3:#ff9f55;
+
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --shadowSoft: 0 12px 30px rgba(0,0,0,.35);
+
+      --radiusBig: 26px;
+      --lineW: 6px;
+      --maxW: 1200px;
+
+      --ease: cubic-bezier(.2,.8,.2,1);
+      --ease2: cubic-bezier(.16,1,.3,1);
+
+      --blur: 18px;
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; }
+    html{ scroll-behavior:smooth; }
+    body{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial;
+      color: var(--text);
+      line-height: 1.6;
+      background:
+        radial-gradient(1200px 800px at 15% 10%, rgba(124,92,255,.25), transparent 55%),
+        radial-gradient(900px 700px at 85% 25%, rgba(76,161,175,.22), transparent 52%),
+        radial-gradient(700px 500px at 50% 95%, rgba(255,159,85,.16), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 45%, var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* Subtle animated noise layer */
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+      opacity:.35;
+      animation: noiseFloat 10s var(--ease2) infinite alternate;
+    }
+    @keyframes noiseFloat{
+      from{ transform: translate3d(0,0,0); }
+      to{ transform: translate3d(12px,-10px,0); }
+    }
+
+    /* Scroll progress bar */
+    .progress{
+      position:fixed;
+      top:0; left:0;
+      height:4px;
+      width:100%;
+      background: rgba(255,255,255,.06);
+      z-index:9999;
+      backdrop-filter: blur(10px);
+    }
+    .progress > span{
+      display:block;
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2), var(--accent3));
+      box-shadow: 0 0 18px rgba(124,92,255,.35);
+      border-radius: 999px;
+      transition: width .12s linear;
+    }
+
+    header{
+      position:relative;
+      max-width: var(--maxW);
+      margin: 24px auto 18px;
+      padding: 56px 18px 32px;
+    }
+
+    .hero{
+      position:relative;
+      border-radius: var(--radiusBig);
+      padding: 42px 28px 32px;
+      background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(var(--blur));
+      overflow:hidden;
+      transform: translateZ(0);
+    }
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(700px 200px at 20% 10%, rgba(76,161,175,.35), transparent 60%),
+        radial-gradient(600px 220px at 85% 0%, rgba(124,92,255,.35), transparent 65%),
+        radial-gradient(500px 280px at 50% 110%, rgba(255,159,85,.25), transparent 70%);
+      filter: blur(18px);
+      opacity:.9;
+      z-index:0;
+    }
+
+    .heroContent{
+      position:relative;
+      z-index:1;
+      text-align:center;
+      display:grid;
+      gap: 10px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.22);
+      backdrop-filter: blur(12px);
+      width: fit-content;
+      margin: 0 auto 10px;
+      color: var(--muted);
+      font-size: .92rem;
+      letter-spacing: .2px;
+    }
+
+    .icon{
+      width: 18px;
+      height: 18px;
+      opacity: .92;
+      flex: 0 0 auto;
+    }
+
+    header h1{
+      font-size: clamp(1.9rem, 3vw, 2.7rem);
+      letter-spacing: .3px;
+      line-height: 1.15;
+    }
+    header p{
+      color: var(--muted);
+      font-size: clamp(1.02rem, 1.7vw, 1.15rem);
+      max-width: 64ch;
+      margin: 0 auto;
+    }
+
+    .timeline{
+      position: relative;
+      max-width: var(--maxW);
+      margin: 0 auto;
+      padding: 26px 18px 90px;
+    }
+
+    .timeline::after{
+      content:'';
+      position:absolute;
+      top: 0;
+      bottom: 0;
+      left:50%;
+      width: var(--lineW);
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: linear-gradient(180deg,
+        rgba(76,161,175,.9),
+        rgba(124,92,255,.85) 45%,
+        rgba(255,159,85,.75)
+      );
+      box-shadow:
+        0 0 20px rgba(124,92,255,.25),
+        0 0 40px rgba(76,161,175,.12);
+      opacity: .9;
+    }
+
+    .item{
+      position:relative;
+      width: 50%;
+      padding: 12px 42px;
+      opacity: 0;
+      transform: translateY(44px) scale(.98);
+      filter: blur(6px);
+      transition:
+        opacity .9s var(--ease2),
+        transform .9s var(--ease2),
+        filter .9s var(--ease2);
+      will-change: transform, opacity, filter;
+    }
+    .item.show{
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .left{ left:0; }
+    .right{ left:50%; }
+
+    .item::after{
+      content:"";
+      position:absolute;
+      top: 26px;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(255,255,255,.25) 60%);
+      border: 2px solid rgba(255,255,255,.25);
+      box-shadow:
+        0 0 0 6px rgba(124,92,255,.10),
+        0 0 22px rgba(124,92,255,.28);
+      z-index: 2;
+      transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+    }
+    .left::after{ right: calc(-11px - (var(--lineW)/2)); }
+    .right::after{ left: calc(-11px - (var(--lineW)/2)); }
+
+    .item:hover::after{
+      transform: scale(1.08);
+      box-shadow:
+        0 0 0 7px rgba(76,161,175,.14),
+        0 0 26px rgba(255,159,85,.22),
+        0 0 34px rgba(124,92,255,.26);
+    }
+
+    .card{
+      position:relative;
+      border-radius: var(--radiusBig);
+      padding: 18px 18px 16px;
+      background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadowSoft);
+      backdrop-filter: blur(var(--blur));
+      overflow:hidden;
+      transform: translateZ(0);
+      transition: transform .22s var(--ease), border-color .22s var(--ease), background .22s var(--ease);
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background:
+        radial-gradient(420px 180px at 10% 10%, rgba(76,161,175,.22), transparent 60%),
+        radial-gradient(360px 160px at 90% 18%, rgba(124,92,255,.22), transparent 62%),
+        radial-gradient(380px 200px at 50% 120%, rgba(255,159,85,.14), transparent 60%);
+      filter: blur(14px);
+      opacity:.9;
+      z-index:0;
+      pointer-events:none;
+    }
+
+    .card:hover{
+      transform: translateY(-3px);
+      border-color: rgba(255,255,255,.22);
+      background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.07));
+    }
+
+    .cardInner{
+      position:relative;
+      z-index:1;
+      display:grid;
+      gap: 12px;
+    }
+
+    .meta{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 12px;
+    }
+
+    h2{
+      font-size: 1.22rem;
+      letter-spacing: .2px;
+      line-height: 1.25;
+    }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      font-size: .78rem;
+      color: rgba(255,255,255,.75);
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.20);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag .icon{ width: 16px; height: 16px; opacity: .85; }
+
+    p{
+      font-size: .98rem;
+      color: var(--muted);
+    }
+
+    /* Back to top */
+    .toTop{
+      position:fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 9999;
+      opacity:0;
+      pointer-events:none;
+      transform: translateY(10px);
+      transition: opacity .25s var(--ease), transform .25s var(--ease);
+    }
+    .toTop.show{
+      opacity:1;
+      pointer-events:auto;
+      transform: translateY(0);
+    }
+
+    .toTop button{
+      border:none;
+      cursor:pointer;
+      border-radius: 999px;
+      padding: 12px 14px;
+      color: var(--text);
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.16);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadowSoft);
+      transition: transform .18s var(--ease), background .18s var(--ease), border-color .18s var(--ease);
+      font-size: .95rem;
+      display:inline-flex;
+      align-items:center;
+      gap: 10px;
+    }
+    .toTop button:hover{
+      transform: translateY(-2px);
+      background: rgba(255,255,255,.12);
+      border-color: rgba(255,255,255,.24);
+    }
+
+    @media (max-width: 900px){
+      .timeline::after{
+        left: 28px;
+        transform: none;
+      }
+      .item{
+        width:100%;
+        padding-left: 70px;
+        padding-right: 12px;
+      }
+      .right{ left:0; }
+      .left{ left:0; }
+      .left::after, .right::after{
+        left: 17px;
+        right: auto;
+      }
+      header{
+        padding: 32px 14px 14px;
+      }
+      .hero{
+        padding: 32px 18px 22px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *{ scroll-behavior:auto !important; }
+      .item, .card, body::before { transition:none !important; animation:none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <header>
+    <div class="hero">
+      <div class="heroContent">
+        <div class="badge">
+          <i data-lucide="timeline" class="icon"></i>
+          Interactive Timeline • Construction &amp; Stability
+        </div>
+
+        <h1>Evolution of Artificial Structures</h1>
+        <p>
+          This timeline shows how structural shapes and materials changed over time to solve problems of strength and stability.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main class="timeline" id="timeline">
+
+    <section class="item left" data-stage="1">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>1. Natural &amp; First Artificial Shelters</h2>
+            <span class="tag"><i data-lucide="home" class="icon"></i>Survival</span>
+          </div>
+          <p>
+            At first, people used caves and natural places for protection. Later, they built simple shelters with wood,
+            skins, mud, and bones. The goal was safety from weather, not advanced engineering.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item right" data-stage="2">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>2. Massive or Gravity Structures</h2>
+            <span class="tag"><i data-lucide="mountain" class="icon"></i>Compression</span>
+          </div>
+          <p>
+            These buildings stay stable because they are heavy. Thick stone blocks transfer loads straight down
+            to the ground. Pyramids and ziggurats are strong, but have limited interior space.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item left" data-stage="3">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>3. Post-and-Lintel Structures</h2>
+            <span class="tag"><i data-lucide="columns-3" class="icon"></i>Span limits</span>
+          </div>
+          <p>
+            Two vertical posts support a horizontal beam (lintel). Greek temples used this system. It looks clean,
+            but the distance between columns is limited because stone beams can crack under weight.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item right" data-stage="4">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>4. Arch, Vault &amp; Dome Structures</h2>
+            <span class="tag"><i data-lucide="archway" class="icon"></i>Open space</span>
+          </div>
+          <p>
+            Arches move forces outward and downward, mainly through compression. Romans used arches to create vaults
+            and domes, like the Pantheon, with large interiors and fewer columns.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item left" data-stage="5">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>5. Framed &amp; Triangulated Structures</h2>
+            <span class="tag"><i data-lucide="triangle" class="icon"></i>Trusses</span>
+          </div>
+          <p>
+            Builders used frames made of beams. Triangles (trusses) create rigid shapes that do not deform easily.
+            This makes structures light but strong, used in roofs and timber buildings.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item right" data-stage="6">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>6. Metal Structures</h2>
+            <span class="tag"><i data-lucide="factory" class="icon"></i>Tension + compression</span>
+          </div>
+          <p>
+            Iron and steel made taller and thinner structures possible. Metal resists both tension and compression,
+            so engineers built long bridges, factories, and iconic towers during the Industrial Revolution.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item left" data-stage="7">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>7. Reinforced Concrete Structures</h2>
+            <span class="tag"><i data-lucide="layers" class="icon"></i>Concrete + rebar</span>
+          </div>
+          <p>
+            Concrete is strong in compression, and steel bars are strong in tension. Together, they create reinforced
+            concrete. This allows curves, cantilevers, and safer, fire-resistant buildings.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item right" data-stage="8">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>8. Mixed Structures</h2>
+            <span class="tag"><i data-lucide="building-2" class="icon"></i>Hybrid systems</span>
+          </div>
+          <p>
+            Modern buildings often combine systems: steel frames with reinforced concrete cores. This hybrid design
+            improves rigidity against wind and earthquakes while keeping construction fast and efficient.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item left" data-stage="9">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>9. Shell or Laminar Structures</h2>
+            <span class="tag"><i data-lucide="shell" class="icon"></i>Shape resistance</span>
+          </div>
+          <p>
+            Shells are thin curved surfaces. They resist loads mainly through their geometry, spreading stresses.
+            They can cover large areas using less material, often with reinforced concrete shells.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item right" data-stage="10">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>10. Hanging or Tensile Structures</h2>
+            <span class="tag"><i data-lucide="link" class="icon"></i>Tension</span>
+          </div>
+          <p>
+            These structures work mainly in tension. Cables or membranes hang from towers and carry loads.
+            Suspension bridges and stadium roofs can span very long distances with this principle.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item left" data-stage="11">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>11. Pneumatic Structures</h2>
+            <span class="tag"><i data-lucide="wind" class="icon"></i>Air pressure</span>
+          </div>
+          <p>
+            Pneumatic structures use air pressure to keep shape. A flexible membrane becomes rigid when inflated.
+            They are lightweight and often used for temporary halls, sports covers, or emergency shelters.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item right" data-stage="12">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>12. Modular &amp; Prefabricated</h2>
+            <span class="tag"><i data-lucide="package" class="icon"></i>Factory build</span>
+          </div>
+          <p>
+            Parts are built in a factory and assembled on site. This improves precision, reduces waste, and saves time.
+            Modular systems are used in housing, hotels, and fast construction projects.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item left" data-stage="13">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>13. Lightweight &amp; Sustainable</h2>
+            <span class="tag"><i data-lucide="leaf" class="icon"></i>Low carbon</span>
+          </div>
+          <p>
+            New designs reduce environmental impact. Engineers use renewable or recycled materials like bamboo,
+            recycled plastics, and engineered timber (CLT). Buildings aim to use fewer resources and less energy.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <section class="item right" data-stage="14">
+      <article class="card">
+        <div class="cardInner">
+          <div class="meta">
+            <h2>14. Intelligent &amp; Future Structures</h2>
+            <span class="tag"><i data-lucide="cpu" class="icon"></i>Smart tech</span>
+          </div>
+          <p>
+            Future construction uses smart materials and digital tools. Examples include self-healing concrete,
+            kinetic facades that react to sunlight, and 3D printing. Buildings may adapt to people and climate.
+          </p>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <div class="toTop" id="toTop">
+    <button type="button" aria-label="Back to top">
+      <i data-lucide="arrow-up" class="icon"></i>
+      Top
+    </button>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    (function(){
+      const items = document.querySelectorAll(".item");
+      const progressBar = document.getElementById("progressBar");
+      const toTop = document.getElementById("toTop");
+      const btnTop = toTop.querySelector("button");
+
+      const observer = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{
+          if(e.isIntersecting){
+            e.target.classList.add("show");
+          }
+        });
+      }, { threshold: 0.14 });
+
+      items.forEach(it => observer.observe(it));
+
+      function updateProgress(){
+        const doc = document.documentElement;
+        const scrollTop = doc.scrollTop || document.body.scrollTop;
+        const height = doc.scrollHeight - doc.clientHeight;
+        const p = height > 0 ? (scrollTop / height) : 0;
+        progressBar.style.width = (p * 100).toFixed(2) + "%";
+
+        if(scrollTop > 520) toTop.classList.add("show");
+        else toTop.classList.remove("show");
+      }
+
+      window.addEventListener("scroll", updateProgress, { passive:true });
+      updateProgress();
+
+      btnTop.addEventListener("click", ()=> window.scrollTo({ top:0, behavior:"smooth" }));
+
+      // subtle parallax on header only (serious)
+      let mx = 0, my = 0, raf = null;
+      window.addEventListener("mousemove", (e)=>{
+        mx = (e.clientX / window.innerWidth) * 2 - 1;
+        my = (e.clientY / window.innerHeight) * 2 - 1;
+        if(!raf){
+          raf = requestAnimationFrame(()=>{
+            raf = null;
+            const hero = document.querySelector(".hero");
+            if(!hero) return;
+            hero.style.transform = `translate3d(${mx * 4}px, ${my * 3}px, 0)`;
+          });
+        }
+      }, { passive:true });
+
+    })();
+  </script>
+</body>
+</html>
